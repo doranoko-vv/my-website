@@ -76,12 +76,20 @@ function addEntry(entry = {}) {
     const item = document.createElement("div");
     item.className = "entry";
 
+        // 項目の名前（人間用のメモ。AIには送られない）
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "entry-name";
+    nameInput.value = entry.comment ?? entry.name ?? "";
+    nameInput.placeholder = "項目の名前（メモ用。AIには送られません）例: 中二病な構え";
+    nameInput.setAttribute("aria-label", "項目の名前");
+
     // キーワード（タグと同じく、カンマ区切り）
     const keysInput = document.createElement("input");
     keysInput.type = "text";
     keysInput.className = "entry-keys";
     keysInput.value = (entry.keys ?? []).join(", ");
-    keysInput.placeholder = "一つの概念を指すキーワード（カンマ区切りで別名を列挙可能）例: †古鳥の構え†,古鳥の構え,「構え」,だっせぇ構え";
+    keysInput.placeholder = "一つの概念を指すキーワード（カンマ区切りで別名を列挙可能。）例: †古鳥の構え†,古鳥の構え,「構え」,だっせぇ構え";
     keysInput.setAttribute("aria-label", "キーワード");
 
     // 内容
@@ -92,13 +100,14 @@ function addEntry(entry = {}) {
     contentInput.placeholder = "{{char}}が中二病発症時に独自に生み出した構え。\nだが、実際は右足方向に極端に重心を置いただけのいわゆる「霞の構え」であり、本来の守りながら間合いを詰めるという大きな利点が不安定な重心によって台無しなのである。\nこの話を振ると{{char}}はめちゃくちゃ怒る。";
     contentInput.setAttribute("aria-label", "内容");
 
-    // 有効／無効（新しい項目は、最初からチェックを入れておく）
-    const enabledInput = document.createElement("input");
-    enabledInput.type = "checkbox";
-    enabledInput.className = "entry-enabled";
-    enabledInput.checked = entry.enabled ?? true;
-    const enabledLabel = document.createElement("label");
-    enabledLabel.append(enabledInput, " この項目を使う");
+    // チェックボックス：使う／使わない、常に教える
+    const enabledLabel = makeCheckbox("entry-enabled", entry.enabled ?? true, "この項目を使う");
+    const constantLabel = makeCheckbox(
+        "entry-constant",
+        entry.constant ?? false,
+        "キーワードが出てこなくても、常にAIに教える（※そのぶん、AIが会話を覚えておける量が減ります）"
+    );
+
 
     // 消すボタン
     const removeButton = document.createElement("button");
@@ -106,8 +115,20 @@ function addEntry(entry = {}) {
     removeButton.textContent = "この項目を消す";
     removeButton.addEventListener("click", () => item.remove());
 
-    item.append(keysInput, contentInput, enabledLabel, removeButton);
+        item.append(nameInput, keysInput, contentInput, enabledLabel, constantLabel, removeButton);
     document.getElementById("entries-list").append(item);
+}
+
+// ラベルで包んだチェックボックスを作る（className：あとで探すときの目印）
+function makeCheckbox(className, checked, text) {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.className = className;
+    input.checked = checked;
+
+    const label = document.createElement("label");
+    label.append(input, " " + text);
+    return label;
 }
 
 // CCv2の形に組み立てる
