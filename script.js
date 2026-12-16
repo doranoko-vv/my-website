@@ -76,7 +76,7 @@ function addEntry(entry = {}) {
     const item = document.createElement("div");
     item.className = "entry";
 
-        // 項目の名前（人間用のメモ。AIには送られない）
+    // 項目の名前（人間用のメモ。AIには送られない）
     const nameInput = document.createElement("input");
     nameInput.type = "text";
     nameInput.className = "entry-name";
@@ -97,7 +97,7 @@ function addEntry(entry = {}) {
     contentInput.className = "entry-content";
     contentInput.rows = 4;
     contentInput.value = entry.content ?? "";
-    contentInput.placeholder = "{{char}}が中二病発症時に独自に生み出した構え。\nだが、実際は右足方向に極端に重心を置いただけのいわゆる「霞の構え」であり、本来の守りながら間合いを詰めるという大きな利点が不安定な重心によって台無しなのである。\nこの話を振ると{{char}}はめちゃくちゃ怒る。";
+    contentInput.placeholder = "{{char}}が中二病発症時に独自に生み出した構え。\nだが、実際は右足方向に極端に重心を置いただけのいわゆる「霞の構え」であり、本来の守りながら間合いを詰めるという大きな利点を不安定な重心によって台無しにしているだけのポンコツな構えである。\nこの話を振ると{{char}}はめちゃくちゃ怒る。";
     contentInput.setAttribute("aria-label", "内容");
 
     // チェックボックス：使う／使わない、常に教える
@@ -115,7 +115,7 @@ function addEntry(entry = {}) {
     removeButton.textContent = "この項目を消す";
     removeButton.addEventListener("click", () => item.remove());
 
-        item.append(nameInput, keysInput, contentInput, enabledLabel, constantLabel, removeButton);
+    item.append(nameInput, keysInput, contentInput, enabledLabel, constantLabel, removeButton);
     document.getElementById("entries-list").append(item);
 }
 
