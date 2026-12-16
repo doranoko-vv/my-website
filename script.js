@@ -17,6 +17,14 @@ const TEXT_FIELDS = [
     "character_version",
 ];
 
+function splitCommaList(text) {
+    return text
+        .split(",")
+        .map((word) => word.trim())
+        .filter((word) => word !== "");
+}
+
+
 // フォームの入力内容を読み取って、オブジェクトにまとめる
 function readForm() {
     const data = {};
@@ -24,8 +32,9 @@ function readForm() {
         data[key] = document.getElementById(key).value;
     }
 
+
     // タグは「カンマ区切りの文字列」→「配列」に変換する
-    const tagsText = document.getElementById("tags").value;
+    data.tags = splitCommaList(document.getElementById("tags").value);
     data.tags = tagsText
         .split(",")
         .map((tag) => tag.trim())
@@ -35,6 +44,29 @@ function readForm() {
     data.alternate_greetings = Array.from(greetingBoxes)
         .map((box) => box.value)
         .filter((text) => text.trim() !== "");
+
+    // 世界観の辞書：項目ごとに「元のデータ」を土台にして、フォームの内容で上書きする
+    const entryItems = document.querySelectorAll("#entries-list .entry");
+    const entries = Array.from(entryItems)
+        .map((item, index) => {
+            const name = item.querySelector(".entry-name").value;
+            return {
+                extensions: {},           // 必須の項目（元のデータにあれば、次の行で上書きされる）
+                ...item.originalEntry,    // フォームに出していない設定を残す
+                keys: splitCommaList(item.querySelector(".entry-keys").value),
+                content: item.querySelector(".entry-content").value,
+                enabled: item.querySelector(".entry-enabled").checked,
+                constant: item.querySelector(".entry-constant").checked,
+                name: name,
+                comment: name,
+                insertion_order: index,   // 上から順に 0, 1, 2, ...
+                id: index,
+            };
+        })
+        // キーワードも内容も空っぽの項目は入れない
+        .filter((entry) => entry.keys.length > 0 || entry.content.trim() !== "");
+    data.character_book = { entries: entries };
+
     return data;
 }
 
@@ -75,6 +107,7 @@ function addGreeting(text = "") {
 function addEntry(entry = {}) {
     const item = document.createElement("div");
     item.className = "entry";
+    item.originalEntry = entry; // 元のデータをとっておく（フォームに出さない設定を消さないため）
 
     // 項目の名前（人間用のメモ。AIには送られない）
     const nameInput = document.createElement("input");
@@ -140,6 +173,16 @@ function buildCard() {
     // まだ入力欄がない項目は、なければ空の値を入れておく（CCv2で必須のため）
     data.alternate_greetings ??= [];
     data.extensions ??= {};
+    // 世界観の辞書：項目がなければ入れない。あれば、辞書全体の設定（読み込んだもの）を残す
+    if (data.character_book.entries.length === 0) {
+        delete data.character_book;
+    } else {
+        data.character_book = {
+            extensions: {},
+            ...importedData.character_book,
+            ...data.character_book,
+        };
+    }
 
     return {
         spec: "chara_card_v2",
