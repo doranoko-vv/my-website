@@ -24,7 +24,6 @@ function splitCommaList(text) {
         .filter((word) => word !== "");
 }
 
-
 // フォームの入力内容を読み取って、オブジェクトにまとめる
 function readForm() {
     const data = {};
@@ -32,13 +31,9 @@ function readForm() {
         data[key] = document.getElementById(key).value;
     }
 
-
     // タグは「カンマ区切りの文字列」→「配列」に変換する
     data.tags = splitCommaList(document.getElementById("tags").value);
-    data.tags = tagsText
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => tag !== "");
+    
     // 別の挨拶：欄ごとの文字を集めて配列にする（空の欄は入れない）
     const greetingBoxes = document.querySelectorAll("#greetings-list textarea");
     data.alternate_greetings = Array.from(greetingBoxes)
