@@ -76,6 +76,12 @@ function fillForm(data) {
     for (const text of data.alternate_greetings ?? []) {
         addGreeting(text);
     }
+
+    // 世界観の辞書：いったん全部消してから、項目の数だけ欄を作る（元のデータごと渡す）
+    document.getElementById("entries-list").replaceChildren();
+    for (const entry of data.character_book?.entries ?? []) {
+        addEntry(entry);
+    }
 }
 
 // 「別の挨拶」の入力欄を1つ増やす（text：最初から入れておく文章）
