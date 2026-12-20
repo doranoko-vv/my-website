@@ -33,7 +33,7 @@ function readForm() {
 
     // タグは「カンマ区切りの文字列」→「配列」に変換する
     data.tags = splitCommaList(document.getElementById("tags").value);
-    
+
     // 別の挨拶：欄ごとの文字を集めて配列にする（空の欄は入れない）
     const greetingBoxes = document.querySelectorAll("#greetings-list textarea");
     data.alternate_greetings = Array.from(greetingBoxes)
@@ -45,6 +45,7 @@ function readForm() {
     const entries = Array.from(entryItems)
         .map((item, index) => {
             const name = item.querySelector(".entry-name").value;
+            const secondaryKeys = splitCommaList(item.querySelector(".entry-secondary-keys").value);
             return {
                 extensions: {},           // 必須の項目（元のデータにあれば、次の行で上書きされる）
                 ...item.originalEntry,    // フォームに出していない設定を残す
@@ -52,6 +53,8 @@ function readForm() {
                 content: item.querySelector(".entry-content").value,
                 enabled: item.querySelector(".entry-enabled").checked,
                 constant: item.querySelector(".entry-constant").checked,
+                secondary_keys: secondaryKeys,
+                selective: secondaryKeys.length > 0,
                 name: name,
                 comment: name,
                 insertion_order: index,   // 上から順に 0, 1, 2, ...
@@ -142,6 +145,24 @@ function addEntry(entry = {}) {
         "キーワードが出てこなくても、常にAIに教える（※そのぶん、AIが会話を覚えておける量が減ります）"
     );
 
+    // 追加の設定（最初は折りたたんでおく）
+    const moreSettings = document.createElement("details");
+    const moreSummary = document.createElement("summary");
+    moreSummary.textContent = "追加の設定";
+
+    // サブキーワード：キーワードと一緒に出てきたときだけ反応させる
+    const secondaryInput = document.createElement("input");
+    secondaryInput.type = "text";
+    secondaryInput.className = "entry-secondary-keys";
+    secondaryInput.value = (entry.secondary_keys ?? []).join(", ");
+    secondaryInput.placeholder = "サブキーワード（カンマ区切り）例: 剣,稽古";
+    secondaryInput.setAttribute("aria-label", "サブキーワード");
+
+    // サブキーワードの説明
+    const secondaryHelp = document.createElement("p");
+    secondaryHelp.className = "help";
+    secondaryHelp.textContent = "サブキーワードを設定します。『キーワードの内のいずれか一つと、サブキーワードのいずれか一つが両方出たとき』だけ反応します \n例えば、メインに「構え」サブに「剣」とすると、「心の構え」や「錆びた剣」等では反応せず\n「剣の構え」や「構えを取る剣士」等では反応します。";
+    moreSettings.append(moreSummary, secondaryInput, secondaryHelp);
 
     // 消すボタン
     const removeButton = document.createElement("button");
@@ -149,7 +170,7 @@ function addEntry(entry = {}) {
     removeButton.textContent = "この項目を消す";
     removeButton.addEventListener("click", () => item.remove());
 
-    item.append(nameInput, keysInput, contentInput, enabledLabel, constantLabel, removeButton);
+    item.append(nameInput, keysInput, contentInput, enabledLabel, constantLabel, moreSettings, removeButton);
     document.getElementById("entries-list").append(item);
 }
 
