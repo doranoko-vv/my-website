@@ -58,7 +58,7 @@ function readForm() {
                 secondary_keys: secondaryKeys,
                 selective: secondaryKeys.length > 0,
                 priority: priorityText === "" ? undefined : Number(priorityText),
-                position: position === "" ? undefined : position,                
+                position: position === "" ? undefined : position,
                 name: name,
                 comment: name,
                 insertion_order: index,   // 上から順に 0, 1, 2, ...
@@ -166,7 +166,7 @@ function addEntry(entry = {}) {
     const secondaryHelp = document.createElement("p");
     secondaryHelp.className = "help";
     secondaryHelp.textContent = "サブキーワードを設定します。『キーワードの内のいずれか一つと、サブキーワードのいずれか一つが両方出たとき』だけ反応します \n例えば、メインに「構え」サブに「剣」とすると、「心の構え」や「錆びた剣」等では反応せず\n「剣の構え」や「構えを取る剣士」等では反応します。";
-    
+
     // 優先度：辞書が入りきらないとき、数字が小さい項目から外される
     const priorityInput = document.createElement("input");
     priorityInput.type = "number";
@@ -175,7 +175,7 @@ function addEntry(entry = {}) {
     priorityInput.placeholder = "優先度（数字。空欄でもOK）例: 10";
     priorityInput.setAttribute("aria-label", "優先度");
 
-    //　優先度の説明
+    // 優先度の説明
     const priorityHelp = document.createElement("p");
     priorityHelp.className = "help";
     priorityHelp.textContent = "優先度です。「順位」ではなく「戦闘力」のイメージなので注意！辞書が多すぎて教えきれない場合、値が”小さい順”から”省かれます”。空欄の場合は優先度なしとして扱われます。";
@@ -193,7 +193,7 @@ function addEntry(entry = {}) {
     }
     positionSelect.value = entry.position ?? "";
 
-    moreSettings.append(moreSummary, secondaryInput, secondaryHelp, priorityInput, positionSelect);
+    moreSettings.append(moreSummary, secondaryInput, secondaryHelp, priorityInput, priorityHelp, positionSelect);
 
     // 消すボタン
     const removeButton = document.createElement("button");
