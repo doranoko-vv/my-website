@@ -70,7 +70,7 @@
                 <label for="post_history_instructions">会話後に与える指示</label>
                 <p class="help">会話後にAIに渡す指示文をここに。口調がぶれるなど、キャラ崩壊を防ぐときに使いますな。</p>
                 <textarea id="post_history_instructions" rows="4"
-                    placeholder="例: 心苦しいですが、なるべく反論の余地を残して、一線を越えた発言は控えつつ嫌味な対応をしてください。これも主人公様の快楽のためです。"></textarea>
+                    placeholder="例: なるべく反論の余地を残して、一線を越えた発言は控えつつ嫌味な対応をしてください。うまいこと言われたときは無様に散りましょう。主人公がスカッとするためです、お許しください。"></textarea>
             </div>
         </details>
         <details>
@@ -80,6 +80,22 @@
             <p class="help">複数の項目が反応したときは、上にある項目から順番に教えておきますね！</p>
             <div id="entries-list"></div>
             <button type="button" id="add-entry">＋ 項目を追加</button>
+            <details>
+                <summary>辞書全体の設定（上級者向け）</summary>
+                <p class="help">空欄なら、使うツールの設定におまかせになります。</p>
+                <div class="field">
+                    <label for="scan_depth">キーワードを探す範囲</label>
+                    <p class="help">直近いくつのメッセージから、キーワードを探すかの値です。大きいほど昔の話題にも反応します。</p>
+                    <input type="number" id="scan_depth" min="1" placeholder="例: 4(この場合、4つ前までのメッセージを参照します)">
+                </div>
+                <div class="field">
+                    <label for="token_budget">辞書に使っていい量（トークン数）</label>
+                    <p class="help">このトークン数を超えると、優先度の低い項目から省かれます。</p>
+                    <input type="number" id="token_budget" min="1" placeholder="例: 1024">
+                </div>
+                <label><input type="checkbox" id="recursive_scanning"> 辞書の内容に出てきたキーワードでも、ほかの項目を反応させます。（連鎖）</label>
+                <p class="help">「A」という造語の説明に「B」という造語を用いた場合、「A」を会話で用いれば「B」も反応してAIに教えておきます。（正確に世界観を把握できますが、トークン消費量と無限ループに注意！！）</p>
+            </details>
         </details>
         <div class="field">
             <label for="creator">作成者</label>

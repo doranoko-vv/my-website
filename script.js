@@ -24,6 +24,11 @@ function splitCommaList(text) {
         .filter((word) => word !== "");
 }
 
+// 数字欄の文字を、数字に変える（空欄なら undefined ＝ カードに書かない）
+function readNumber(text) {
+    return text === "" ? undefined : Number(text);
+}
+
 // フォームの入力内容を読み取って、オブジェクトにまとめる
 function readForm() {
     const data = {};
@@ -57,7 +62,7 @@ function readForm() {
                 constant: item.querySelector(".entry-constant").checked,
                 secondary_keys: secondaryKeys,
                 selective: secondaryKeys.length > 0,
-                priority: priorityText === "" ? undefined : Number(priorityText),
+                priority: readNumber(priorityText),
                 position: position === "" ? undefined : position,
                 name: name,
                 comment: name,
@@ -67,7 +72,12 @@ function readForm() {
         })
         // キーワードも内容も空っぽの項目は入れない
         .filter((entry) => entry.keys.length > 0 || entry.content.trim() !== "");
-    data.character_book = { entries: entries };
+    data.character_book = {
+        entries: entries,
+        scan_depth: readNumber(document.getElementById("scan_depth").value),
+        token_budget: readNumber(document.getElementById("token_budget").value),
+        recursive_scanning: document.getElementById("recursive_scanning").checked,
+    };
 
     return data;
 }
@@ -88,6 +98,12 @@ function fillForm(data) {
     document.getElementById("entries-list").replaceChildren();
     for (const entry of data.character_book?.entries ?? []) {
         addEntry(entry);
+
+    // 辞書全体の設定
+    const book = data.character_book ?? {};
+    document.getElementById("scan_depth").value = book.scan_depth ?? "";
+    document.getElementById("token_budget").value = book.token_budget ?? "";
+    document.getElementById("recursive_scanning").checked = book.recursive_scanning ?? false;
     }
 }
 
