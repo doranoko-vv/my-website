@@ -55,6 +55,8 @@ label {
 
 /* ===== 入力欄 ===== */
 input[type="text"],
+input[type="number"],
+select,
 textarea {
     width: 100%;
     box-sizing: border-box;
@@ -67,6 +69,8 @@ textarea {
 
 /* 入力中の欄を、青い枠で目立たせる */
 input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--color-accent);
