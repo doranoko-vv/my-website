@@ -98,13 +98,13 @@ function fillForm(data) {
     document.getElementById("entries-list").replaceChildren();
     for (const entry of data.character_book?.entries ?? []) {
         addEntry(entry);
-
+    }
     // 辞書全体の設定
     const book = data.character_book ?? {};
     document.getElementById("scan_depth").value = book.scan_depth ?? "";
     document.getElementById("token_budget").value = book.token_budget ?? "";
     document.getElementById("recursive_scanning").checked = book.recursive_scanning ?? false;
-    }
+
 }
 
 // 「別の挨拶」の入力欄を1つ増やす（text：最初から入れておく文章）
